@@ -2,13 +2,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List
 
 import torch
 import torch.nn.functional as F
 from PIL import Image
 from torchvision import transforms
 
+CONFUSABLE_PAIRS = {
+    ("glass", "plastic"), ("plastic", "glass")
+}
 
 # --- Simple "decision layer" for waste handling (can be refined later) ---
 INSTRUCTIONS = {
@@ -53,7 +56,7 @@ def load_model(weights_path: str | Path = "models/model.pth",
         device = "cuda" if torch.cuda.is_available() else "cpu"
 
     labels = load_labels(labels_path)
-    model = create_model("resnet18", num_classes=len(labels))
+    model = create_model("efficientnet_b0", num_classes=len(labels))
     state = torch.load(str(weights_path), map_location=device)
     model.load_state_dict(state)
     model.to(device)
@@ -69,39 +72,51 @@ def predict_pil_ui(img: Image.Image,
                    cfg: PredictConfig = PredictConfig()) -> Dict[str, Any]:
     tf = _build_infer_transform(cfg.image_size)
     x = tf(img.convert("RGB")).unsqueeze(0).to(device)
-
+ 
     logits = model(x)
-    probs = F.softmax(logits, dim=1).squeeze(0)  # tensor [C]
+    probs = F.softmax(logits, dim=1).squeeze(0)
     probs_cpu = probs.detach().cpu()
-
-    # top-k
+ 
+    # top-k (UNCHANGED)
     topk_vals, topk_idx = torch.topk(probs_cpu, k=min(cfg.topk, len(labels)))
     top: List[Dict[str, Any]] = []
     for v, i in zip(topk_vals.tolist(), topk_idx.tolist()):
         top.append({"label": labels[int(i)], "confidence": float(v)})
+ 
+    label1  = top[0]["label"]
+    conf1   = top[0]["confidence"]
+    conf2   = top[1]["confidence"] if len(top) > 1 else 0.0
+    margin  = conf1 - conf2
+ 
+    top2_pair       = (label1, top[1]["label"]) if len(top) > 1 else None
+    pair_confusable = top2_pair in CONFUSABLE_PAIRS
 
-    label1 = top[0]["label"]
-    conf1 = top[0]["confidence"]
-    conf2 = top[1]["confidence"] if len(top) > 1 else 0.0
-    margin = conf1 - conf2
-
-    # heuristic: common confusion pair in TrashNet
-    confusable_pairs = {("glass", "plastic"), ("plastic", "glass")}
-    top2_pair = (label1, top[1]["label"]) if len(top) > 1 else None
-    pair_confusable = top2_pair in confusable_pairs
-
-    needs_review = pair_confusable or (conf1 < cfg.confidence_threshold) or (margin < cfg.margin_threshold)
-
-
+    reasons: List[str] = []
+ 
+    if conf1 < cfg.confidence_threshold:
+        reasons.append(
+            f"confidence rendah ({conf1:.0%} < {cfg.confidence_threshold:.0%})"
+        )
+    if margin < cfg.margin_threshold:
+        reasons.append(
+            f"margin top-2 terlalu kecil ({margin:.2f} < {cfg.margin_threshold})"
+        )
+    if pair_confusable:
+        reasons.append(
+            f"pasangan sering tertukar: {top2_pair[0]} vs {top2_pair[1]}"
+        )
+ 
+    needs_review = len(reasons) > 0
+    
     return {
-        "label": label1,
-        "confidence": conf1,
-        "top": top,                      # top2 list
+        "label":        label1,
+        "confidence":   conf1,
+        "top":          top,
         "needs_review": bool(needs_review),
-        "margin": float(margin),
-        "instruction": INSTRUCTIONS.get(label1, "Buang sesuai kategori yang benar."),
-        # full probs (optional, useful for debugging)
-        "probs": {labels[i]: float(probs_cpu[i].item()) for i in range(len(labels))}
+        "margin":       float(margin),
+        "instruction":  INSTRUCTIONS.get(label1, "Buang sesuai kategori yang benar."),
+        "probs":        {labels[i]: float(probs_cpu[i].item()) for i in range(len(labels))},
+        "reasons":      reasons,
     }
 
 

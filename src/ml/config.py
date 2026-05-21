@@ -8,7 +8,7 @@ class Config:
     output_dir: Path = Path("models")
     metrics_dir: Path = Path("metrics")
 
-    # Classes (TrashNet standard)
+    # Classes
     classes: tuple[str, ...] = ("cardboard", "glass", "metal", "paper", "plastic", "trash")
 
     # Splits
@@ -19,17 +19,16 @@ class Config:
 
     # Image/model
     image_size: int = 224
-    model_name: str = "resnet18"  # keep simple and fast
-
+    model_name: str = "efficientnet_b0" 
     # Train
     batch_size: int = 32
-    num_epochs: int = 12
-    lr: float = 1e-3
+    num_epochs: int = 50
+    lr: float = 3e-4
     weight_decay: float = 1e-4
     num_workers: int = 2
 
     # Early stopping
-    patience: int = 3
+    patience: int = 8
 
     # Device
     device: str = "cuda"  # will fallback to cpu if unavailable

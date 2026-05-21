@@ -31,9 +31,11 @@ class TrashDataset(Dataset):
 
 def build_transforms(image_size: int):
     train_tf = transforms.Compose([
-        transforms.Resize((image_size, image_size)),
+        transforms.RandomResizedCrop(image_size, scale=(0.7, 1.0)),  # was plain Resize
         transforms.RandomHorizontalFlip(p=0.5),
-        transforms.ColorJitter(brightness=0.2, contrast=0.2, saturation=0.2, hue=0.05),
+        transforms.RandomVerticalFlip(p=0.2),          # new
+        transforms.RandomRotation(degrees=15),          # new
+        transforms.ColorJitter(brightness=0.3, contrast=0.3, saturation=0.3, hue=0.1),
         transforms.ToTensor(),
         transforms.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
     ])

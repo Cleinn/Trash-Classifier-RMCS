@@ -99,8 +99,12 @@ def main():
 
     model = create_model(cfg.model_name, num_classes=len(cfg.classes)).to(device)
 
-    criterion = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    class_counts = [len(list((cfg.data_dir / c).glob("*"))) for c in cfg.classes]
+    weights = torch.tensor([1.0 / c for c in class_counts]).to(device)
+    weights = weights / weights.sum()
+    criterion = nn.CrossEntropyLoss(weight=weights)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=cfg.lr, weight_decay=cfg.weight_decay)
+    scheduler = torch.optim.lr_scheduler.CosineAnnealingLR(optimizer, T_max=cfg.num_epochs)
 
     best_val_acc = -1.0
     best_path = cfg.output_dir / "model.pth"

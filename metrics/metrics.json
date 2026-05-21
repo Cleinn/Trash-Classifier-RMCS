@@ -1,6 +1,6 @@
 {
-  "best_val_acc": 0.833992095332843,
-  "model_name": "resnet18",
+  "best_val_acc": 0.952569167840151,
+  "model_name": "efficientnet_b0",
   "image_size": 224,
   "classes": [
     "cardboard",
