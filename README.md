@@ -1,7 +1,7 @@
 
 # Trash Classifier MVP (TrashNet + PyTorch + Streamlit)
 
-MVP untuk tugas SDG 12 (Responsible Consumption and Production – Plastic Waste Management):
+MVP untuk SDG 12 (Responsible Consumption and Production – Plastic Waste Management):
 
 - Klasifikasi sampah dari gambar (TrashNet: cardboard, glass, metal, paper, plastic, trash)
 - Output: label + confidence + top-2 + flag `needs_review` + instruksi buang
@@ -14,10 +14,8 @@ MVP untuk tugas SDG 12 (Responsible Consumption and Production – Plastic Waste
 Download Git -> Download Python 3.11 -> Buat Folder -> Paste di *POWER-SHELL* folder tersebut :
 
 ```bash
-mkdir AOL_Comphys_Run
-cd AOL_Comphys_Run
-git clone https://github.com/LecyLecy/aol-comphys-group6-ll01-b28.git
-cd aol-comphys-group6-ll01-b28
+git clone https://github.com/Cleinn/Trash-Classifier-RMCS.git
+cd Trash-Classifier-RMCS
 py -3.11 -m venv .venv
 .\.venv\Scripts\activate
 python -m pip install --upgrade pip
@@ -49,8 +47,8 @@ streamlit run app.py
 ### 1) Clone repo
 
 ```bash
-git clone https://github.com/LecyLecy/aol-comphys-group6-ll01-b28.git
-cd aol-comphys-group6-ll01-b28
+git clone https://github.com/LecyLecy/Trash-Classifier-RMCS.git
+cd Trash-Classifier-RMCS
 ```
 
 
