@@ -2,6 +2,13 @@ import matplotlib.pyplot as plt
 import csv
 import os
 
+plt.rcParams['font.size'] = 18        # base font size
+plt.rcParams['axes.titlesize'] = 18   # chart title
+plt.rcParams['axes.labelsize'] = 16   # x/y axis labels
+plt.rcParams['xtick.labelsize'] = 16  # x tick labels
+plt.rcParams['ytick.labelsize'] = 16  # y tick labels
+plt.rcParams['legend.fontsize'] = 14  # legend
+
 log_path = "metrics/train_log.csv"
 
 if not os.path.exists(log_path):

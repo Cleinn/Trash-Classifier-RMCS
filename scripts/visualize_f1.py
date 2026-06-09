@@ -1,6 +1,13 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+plt.rcParams['font.size'] = 18        # base font size
+plt.rcParams['axes.titlesize'] = 18   # chart title
+plt.rcParams['axes.labelsize'] = 16   # x/y axis labels
+plt.rcParams['xtick.labelsize'] = 16  # x tick labels
+plt.rcParams['ytick.labelsize'] = 16  # y tick labels
+plt.rcParams['legend.fontsize'] = 14  # legend
+
 classes = ["Cardboard", "Glass", "Metal", "Paper", "Plastic", "Trash"]
 f1      = [0.975, 0.942, 0.883, 0.940, 0.911, 0.963]
 

@@ -3,7 +3,8 @@ from PIL import Image
 import os
 
 categories = ["cardboard", "glass", "metal", "paper", "plastic", "trash"]
-fig, axes = plt.subplots(1, 6, figsize=(14, 3))
+fig, axes = plt.subplots(3, 2, figsize=(8, 12))
+axes = axes.flatten()
 
 for ax, cat in zip(axes, categories):
     folder = f"data/trashnet/raw/{cat}"
@@ -17,11 +18,12 @@ for ax, cat in zip(axes, categories):
         continue
     img = Image.open(os.path.join(folder, files[0])).resize((224, 224))
     ax.imshow(img)
-    ax.set_title(cat.capitalize(), fontsize=9)
+    ax.set_title(cat.capitalize(), fontsize=16)
     ax.axis("off")
 
-plt.suptitle("Sample images per class (resized to 224×224)", fontsize=10)
-plt.tight_layout()
+plt.suptitle("Sample images per class (resized to 224×224)", fontsize=18)
+plt.tight_layout(rect=[0, 0, 1, 0.95])
+plt.subplots_adjust(hspace=0.4)
 os.makedirs("metrics", exist_ok=True)
 plt.savefig("metrics/sample_classes.png", dpi=150, bbox_inches="tight")
 print("Saved: metrics/sample_classes.png")
