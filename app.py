@@ -7,7 +7,7 @@ from inference.api import load_model, predict_pil_ui, PredictConfig, INSTRUCTION
  
 st.set_page_config(page_title="Trash Classifier MVP", page_icon="♻️", layout="centered")
 
-st.title("♻️ Trash Classifier (TrashNet)")
+st.title("♻️ Trash Classifier (Efficient-B0)")
 st.caption(
     "Upload foto / pakai kamera → prediksi kelas sampah · confidence · top-2 · "
     "instruksi buang · needs_review flag."
